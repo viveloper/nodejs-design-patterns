@@ -12,5 +12,8 @@
   "type": "module",
   "dependencies": {
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.2"
   }
 }

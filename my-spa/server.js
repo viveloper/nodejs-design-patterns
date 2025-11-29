@@ -1,6 +1,6 @@
 import express from "express";
 import path from "path";
-import { fileURLToPath } from 'url';
+import {fileURLToPath} from 'url';
 
 // ESM 환경에서 __dirname 구현하기
 const __filename = fileURLToPath(import.meta.url);
