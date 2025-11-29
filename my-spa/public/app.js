@@ -6,7 +6,16 @@ import { NotFound } from "./pages/not-found.js";
 import { Link } from "./components/link.js";
 
 function App() {
-  const path = window.location.pathname;
+  const [path, setPath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const onLocationChange = () => {
+      setPath(window.location.pathname);
+      console.log(`라우팅 감지: ${window.location.pathname}`);
+    };
+    window.addEventListener("popstate", onLocationChange);
+    return () => window.removeEventListener("popstate", onLocationChange);
+  }, []);
 
   // ★ 라우팅 테이블 (Switch-Case)
   // 현재 path 상태에 따라 보여줄 컴포넌트를 갈아끼웁니다.
