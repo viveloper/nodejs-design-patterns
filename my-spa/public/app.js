@@ -4,8 +4,9 @@ import { AboutPage } from "./pages/about.js";
 import { NotFound } from "./pages/not-found.js";
 import { Link } from "./components/link.js";
 
-export function App() {
-  const [path, setPath] = useState(window.location.pathname);
+export function App({ initPath }) {
+  // Universal JS를 위해 window.location.pathname를 상태 초기값으로 사용하지 않고 props로 전달
+  const [path, setPath] = useState(initPath);
 
   useEffect(() => {
     const onLocationChange = () => {
