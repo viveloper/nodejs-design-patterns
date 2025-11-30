@@ -1,11 +1,10 @@
 import { createElement, useState, useEffect } from "react";
-import { createRoot } from "react-dom/client";
 import { HomePage } from "./pages/home.js";
 import { AboutPage } from "./pages/about.js";
 import { NotFound } from "./pages/not-found.js";
 import { Link } from "./components/link.js";
 
-function App() {
+export function App() {
   const [path, setPath] = useState(window.location.pathname);
 
   useEffect(() => {
@@ -52,6 +51,3 @@ function App() {
     createElement(Page, null),
   );
 }
-
-const root = createRoot(document.getElementById("root"));
-root.render(createElement(App));
