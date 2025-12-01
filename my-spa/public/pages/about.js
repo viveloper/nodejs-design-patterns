@@ -1,9 +1,9 @@
 import { createElement, useEffect, useState } from "react";
 
-export function AboutPage() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export function AboutPage({ serverSideProps }) {
+  const [data, setData] = useState(serverSideProps?.data ?? null);
+  const [loading, setLoading] = useState(serverSideProps?.loading ?? true);
+  const [error, setError] = useState(serverSideProps?.error ?? null);
 
   useEffect(() => {
     console.log("About 컴포넌트 마운트됨: 데이터 요청 시작");

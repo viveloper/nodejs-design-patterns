@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { fileURLToPath } from "url";
 import { createElement } from "react";
 import { App } from "./public/app.js";
+import { getAbout } from "./services/about-service.js";
 
 // ESM 환경에서 __dirname 구현하기
 const __filename = fileURLToPath(import.meta.url);
@@ -19,15 +20,37 @@ const SSR_PLACEHOLDER = `<!--SSR_APP-->`;
 const app = express();
 
 // [추가] 가짜 데이터 API 엔드포인트
-app.get("/api/about-data", (req, res) => {
-  // 네트워크 지연을 흉내내기 위해 1초(1000ms) 뒤에 응답합니다.
-  setTimeout(() => {
-    res.json({
-      title: "데이터 로딩 성공!",
-      description: "서버에서 비동기로 가져온 데이터입니다.",
-      timestamp: new Date().toLocaleTimeString(),
-    });
-  }, 1000);
+app.get("/api/about-data", async (req, res) => {
+  const data = await getAbout();
+  res.json(data);
+});
+
+// about 화면 SSR을 위해 서버 라우트 생성
+app.get("/about", async (req, res) => {
+  const initialData = {
+    data: null,
+    loading: false,
+    error: null,
+  };
+
+  try {
+    initialData.data = await getAbout();
+  } catch (err) {
+    initialData.error = err.message;
+  }
+
+  // App 컴포넌트는 Universal JS
+  const appHtml = renderToString(
+    createElement(App, {
+      initPath: "/about",
+      serverSideProps: initialData,
+    }),
+  );
+  // template의 placeholder를 App 컴포넌트 HTML로 대체
+  const html = template.replace(SSR_PLACEHOLDER, appHtml);
+
+  res.setHeader("Content-Type", "text/html");
+  res.send(html);
 });
 
 // 홈 화면 SSR을 위해 서버 라우트 생성
