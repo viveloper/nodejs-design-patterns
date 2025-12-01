@@ -16,6 +16,7 @@ const templatePath = path.join(__dirname, "public", "index.html");
 const template = fs.readFileSync(templatePath, "utf8");
 
 const SSR_PLACEHOLDER = `<!--SSR_APP-->`;
+const INITIAL_DATA_PLACEHOLDER = `/* __INITIAL_DATA__ */`;
 
 const app = express();
 
@@ -29,7 +30,6 @@ app.get("/api/about-data", async (req, res) => {
 app.get("/about", async (req, res) => {
   const initialData = {
     data: null,
-    loading: false,
     error: null,
   };
 
@@ -47,7 +47,9 @@ app.get("/about", async (req, res) => {
     }),
   );
   // template의 placeholder를 App 컴포넌트 HTML로 대체
-  const html = template.replace(SSR_PLACEHOLDER, appHtml);
+  const html = template
+    .replace(SSR_PLACEHOLDER, appHtml)
+    .replace(INITIAL_DATA_PLACEHOLDER, `window.__INITIAL_DATA__ = ${JSON.stringify(initialData)}`);
 
   res.setHeader("Content-Type", "text/html");
   res.send(html);

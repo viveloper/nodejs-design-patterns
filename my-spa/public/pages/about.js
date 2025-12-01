@@ -2,10 +2,16 @@ import { createElement, useEffect, useState } from "react";
 
 export function AboutPage({ serverSideProps }) {
   const [data, setData] = useState(serverSideProps?.data ?? null);
-  const [loading, setLoading] = useState(serverSideProps?.loading ?? true);
+  const [loading, setLoading] = useState(!serverSideProps?.data);
   const [error, setError] = useState(serverSideProps?.error ?? null);
 
   useEffect(() => {
+    if (serverSideProps?.data) {
+      console.log(
+        "About 컴포넌트 마운트됨: 데이터가 이미 있으므로(SSR) 데이터 요청 스킵",
+      );
+      return;
+    }
     console.log("About 컴포넌트 마운트됨: 데이터 요청 시작");
 
     // 비동기 함수 정의
