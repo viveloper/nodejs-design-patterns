@@ -39,6 +39,29 @@ export function AboutPage({ serverSideProps }) {
     };
   }, []); // 빈 배열: 컴포넌트가 처음 나타날 때 딱 한 번만 실행
 
+  // [추가] 폼 제출 핸들러 (JS가 켜져 있을 때만 동작)
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // 기본 폼 제출(새로고침) 막기
+
+    const formData = new FormData(e.target);
+    const payload = Object.fromEntries(formData); // { author: "...", content: "..." }
+
+    console.log("클라이언트: Server Action 호출 (Fetch)");
+
+    // API 라우트가 아니라, 액션 ID를 호출합니다.
+    const res = await fetch("/__action?id=addComment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const result = await res.json();
+    alert(result.message); // "방명록이 등록되었습니다!"
+
+    // 여기서 리스트 갱신 로직이 들어가면 완벽 (revalidate)
+    e.target.reset();
+  };
+
   // [조건부 렌더링] 상태에 따라 다른 UI를 보여줍니다.
   if (loading) {
     return createElement(
@@ -77,6 +100,32 @@ export function AboutPage({ serverSideProps }) {
         { style: { color: "#888" } },
         `서버 응답 시간: ${data.timestamp}`,
       ),
+    ),
+
+    createElement("hr"),
+    createElement("h3", null, "방명록 남기기 (Server Action 테스트)"),
+
+    // ★ 핵심: action 속성에 서버 액션 처리 주소를 적습니다.
+    // JS가 꺼져 있으면 이 주소로 POST 요청이 날아가고(페이지 이동),
+    // JS가 켜져 있으면 handleSubmit이 가로채서(Intercept) 처리합니다.
+    createElement(
+      "form",
+      {
+        action: "/__action?id=addComment",
+        method: "POST",
+        onSubmit: handleSubmit,
+      },
+      createElement("input", {
+        name: "author",
+        placeholder: "이름",
+        required: true,
+      }),
+      createElement("input", {
+        name: "content",
+        placeholder: "내용",
+        required: true,
+      }),
+      createElement("button", { type: "submit" }, "등록"),
     ),
   );
 }
